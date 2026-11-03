@@ -201,18 +201,6 @@ footer {
 </div>
 
 <script>
-/* =====================================================================
-   CONFIGURARE: aici schimbi tot conținutul paginii.
-   Numele, data și locația de mai jos sunt exemple, înlocuiește-le.
-
-   Pentru fiecare video pui în "url" linkul de share din cloud:
-     - Google Drive: linkul normal de share (…/file/d/ID/view), setat pe
-       "Oricine are linkul". Îl transform singur în player.
-     - YouTube / Vimeo (neinclus în listă sau nelistat): link normal.
-     - Fișier direct .mp4/.mov/.webm: se redă cu player-ul browserului.
-     - Alt cloud (OneDrive, pCloud, Dropbox): pune linkul de EMBED al lor.
-   "download" este linkul de descărcare (opțional). Dacă e gol, butonul dispare.
-   ===================================================================== */
 const CONFIG = {
   studio: "Roman Media Network",
   names: ["Sebastian", "Larisa"],
@@ -227,7 +215,6 @@ const CONFIG = {
     download: "https://www.idriveshare.com/app/share?shareToken=eyJhbGciOiJIUzI1NiJ9.eyJkb21haW4iOiJldnN3ZWI2NC5pZHJpdmVzeW5jLmNvbSIsInNoYXJlSWQiOiJSM0pMUVU0NVNHdG9Ua2M1UzB0MVUwTk1NMHBLZGpaQ1IyaHNjMnRpVDFKT1Z6Z3JOemhGUjAwMGFrTlpPVUoxZGtaUmMyNWlZVTVQVWt4UGExSndTdyIsInRva2VuIjoiZGg2V0xwcnZOc183MkVGeHNKaVdTR185SFVIc2dNb2JhMURmb0JOMDllaEVTUV9lRVZfSlhyWnJPeEdaNVdocnp4UG05XzNOUWdWY3VBM0dwczU0cFVDS2FpdlllSExaWDFNZmZjV2xRRmJTaDc4czVmZUxUV201cVdFRW5sWFNfciIsInN1YiI6Ijk4MDMwODU1YjU4MGNjMjkwYThkIiwiaWF0IjoxNzkyNzAxOTMxLCJpc3MiOiJpZHJpdmUtYXV0aC1zZXJ2aWNlIn0.O3-Hqez1Vv8s5VBB3g0MpS8G6TPjYwJtNZHEOkJmnbo"
   },
   clips: [
-    { title: "Teaser", platform: "Reels · TikTok", runtime: "0:45", url: "", download: "" },
     { title: "Grw groom and bride", platform: "Reels · TikTok", runtime: "0:30", url: "https://youtu.be/fQ27jDKlY4o?is=5-j3ocEpPytw59LI", download: "https://www.idriveshare.com/user-srvc/share/validate?share_token=UGdiQU5OaStVQVlGV25sYS8zMHlZOU1JeDZiL2JHa2RCaURjSEx3aWdnOFFsR0diOFAzK0JMUkpvUmp4M1BGag" },
     { title: "Park", platform: "Reels · TikTok", runtime: "0:40", url: "https://youtu.be/0chP-q1fX4E", download: "https://www.idriveshare.com/user-srvc/share/validate?share_token=Z20rdWFtM0cwbm1yYXZOaVRXQ1FMTnhmTTZYS2VjdCszOE1lOHR5NmdZanhnT3E1bkJtR2NGWUFIQUl6bWpDTA" },
     { title: "Sunset", platform: "Reels · TikTok", runtime: "0:35", url: "https://youtu.be/rzsGq0bmvRA?is=ykO7EnyyRM3VRTH8", download: "https://www.idriveshare.com/user-srvc/share/validate?share_token=anM1UHIxS1ZHNWxzU21vS3UvUGFCK2hwZ0xUQ2N5TW4rZ25jVjZNYmpSbVdKdm5HVnc4cEx1TTVienRvcngrYQ" }
@@ -236,7 +223,6 @@ const CONFIG = {
   contact: { email: "admin@romanmedianetwork.com", phone: "" }
 };
 
-/* ---------- Cod (nu trebuie modificat) ---------- */
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
