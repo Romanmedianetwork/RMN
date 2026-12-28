@@ -24,7 +24,7 @@ h1{font-size:clamp(2.4rem,11vw,3.6rem);line-height:1.1}
 p{margin:10px 0 24px;line-height:1.5}
 .alege{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .alege button{padding:32px 8px;border-radius:120px 120px 18px 18px;background:var(--brad);border:3px solid var(--lumina);font-size:3rem}
-.alege button+button{background:var(--boabe)}
+.alege button:nth-child(2),.alege button:nth-child(3){background:var(--boabe)}
 .alege b{display:block;font-size:1.8rem}
 button{font:700 1rem Nunito,sans-serif;color:#fff;cursor:pointer;border:0;border-radius:12px;background:var(--boabe);padding:12px 18px}
 :focus-visible{outline:3px solid var(--lumina);outline-offset:2px}
@@ -50,10 +50,12 @@ li button{background:none;color:var(--boabe);font-size:1.3rem;padding:4px 10px}
 
   <section id="start">
     <h1>Masa de Revelion</h1>
-    <p>Pune pe listă ce ai vrea să fie pe masă. Cu ce începem?</p>
+    <p>Pune pe listă ce ai vrea de mâncare, de băut, de ronțăit dulce și de jucat. Cu ce începem?</p>
     <div class="alege">
-      <button data-cat="mancare">🍪<b>Mâncare</b></button>
+      <button data-cat="mancare">🍽️<b>Mâncare</b></button>
       <button data-cat="bautura">☕<b>Băutură</b></button>
+      <button data-cat="prajituri">🍰<b>Prăjituri</b></button>
+      <button data-cat="jocuri">🎲<b>Jocuri</b></button>
     </div>
   </section>
 
@@ -79,12 +81,14 @@ li button{background:none;color:var(--boabe);font-size:1.3rem;padding:4px 10px}
 const DB_URL = "https://lista-revelion-default-rtdb.europe-west1.firebasedatabase.app";
 
 const CAT = {
-  mancare:{titlu:"🍪 Mâncare", ex:"ex: sarmale, cozonac", alta:"bautura", buton:"Mergi la băuturi ☕"},
-  bautura:{titlu:"☕ Băutură", ex:"ex: vin fiert, suc", alta:"mancare", buton:"Mergi la mâncare 🍪"}
+  mancare:{titlu:"🍽️ Mâncare", ex:"ex: sarmale, friptură", alta:"bautura", buton:"Mergi la băuturi ☕"},
+  bautura:{titlu:"☕ Băutură", ex:"ex: vin fiert, suc", alta:"prajituri", buton:"Mergi la prăjituri 🍰"},
+  prajituri:{titlu:"🍰 Prăjituri", ex:"ex: cozonac, tiramisu", alta:"jocuri", buton:"Mergi la jocuri 🎲"},
+  jocuri:{titlu:"🎲 Jocuri de adus", ex:"ex: Catan, Activity, Uno", alta:"mancare", buton:"Mergi la mâncare 🍽️"}
 };
 const $ = id => document.getElementById(id);
 const baza = DB_URL.replace(/\/+$/, "");
-const local = {mancare:{}, bautura:{}};
+const local = {mancare:{}, bautura:{}, prajituri:{}, jocuri:{}};
 let cat = null, date = {};
 
 const norm = s => s.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/\s+/g," ").trim();
