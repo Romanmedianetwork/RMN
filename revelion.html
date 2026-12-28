@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masa de Crăciun</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noapte:#10243a;--brad:#1f5c45;--zapada:#f3f7fb;--boabe:#b92f3c;--lumina:#ffc766;--text:#1c2b3a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--zapada);min-height:100vh;
+ background:radial-gradient(circle at 50% 110%,#6b4a3a 0,transparent 55%),var(--noapte);overflow-x:hidden}
+h1,h2,.alege b{font-family:"Mountains of Christmas",cursive}
+.ghirlanda{display:flex;justify-content:space-around;border-top:2px solid #35506b}
+.ghirlanda i{width:11px;height:16px;border-radius:50%;background:var(--lumina);box-shadow:0 0 14px 4px currentColor;color:#ffc76688;animation:p 2.4s infinite alternate}
+.ghirlanda i:nth-child(3n){background:#ff6b6b;color:#ff6b6b88;animation-delay:.8s}
+.ghirlanda i:nth-child(3n+1){background:#6fd6a0;color:#6fd6a088;animation-delay:1.6s}
+@keyframes p{to{opacity:.45}}
+.fulg{position:fixed;top:-20px;pointer-events:none;color:#fff;opacity:.55;animation:ninge linear infinite}
+@keyframes ninge{to{transform:translate(30px,108vh)}}
+main{max-width:540px;margin:auto;padding:32px 18px 110px;position:relative;text-align:center}
+h1{font-size:clamp(2.4rem,11vw,3.6rem);line-height:1.1}
+p{margin:10px 0 24px;line-height:1.5}
+.alege{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.alege button{padding:32px 8px;border-radius:120px 120px 18px 18px;background:var(--brad);border:3px solid var(--lumina);font-size:3rem}
+.alege button+button{background:var(--boabe)}
+.alege b{display:block;font-size:1.8rem}
+button{font:700 1rem Nunito,sans-serif;color:#fff;cursor:pointer;border:0;border-radius:12px;background:var(--boabe);padding:12px 18px}
+:focus-visible{outline:3px solid var(--lumina);outline-offset:2px}
+.card{background:var(--zapada);color:var(--text);border-radius:18px;padding:20px;text-align:left;box-shadow:0 0 45px #ffc76640}
+form{display:grid;gap:10px}
+input{font:inherit;padding:12px;border-radius:12px;border:2px solid #b8c8d8;width:100%}
+#mesaj{min-height:1.4em;margin:10px 0;color:var(--boabe);font-weight:700}
+ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #b8c8d8;overflow-wrap:anywhere}
+li span{flex:1}
+li small{display:block;color:#5b6b7b}
+li button{background:none;color:var(--boabe);font-size:1.3rem;padding:4px 10px}
+#colt{position:fixed;right:16px;bottom:16px;background:var(--brad);border:2px solid var(--lumina);box-shadow:0 4px 18px #0007}
+#inapoi{background:none;text-decoration:underline;margin-bottom:8px}
+#demo{background:var(--lumina);color:var(--text);padding:10px;border-radius:10px;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fulg{display:none}}
+</style>
+</head>
+<body>
+<div class="ghirlanda" id="ghirlanda" aria-hidden="true"></div>
+<main>
+  <p id="demo" hidden>Mod de probă: lista se vede doar la tine, până adaugi adresa bazei de date.</p>
+
+  <section id="start">
+    <h1>Masa de Crăciun</h1>
+    <p>Pune pe listă ce ai vrea să fie pe masă. Cu ce începem?</p>
+    <div class="alege">
+      <button data-cat="mancare">🍪<b>Mâncare</b></button>
+      <button data-cat="bautura">☕<b>Băutură</b></button>
+    </div>
+  </section>
+
+  <section id="pagina" hidden>
+    <button id="inapoi">Înapoi la început</button>
+    <h2 id="titlu" style="font-size:2.6rem;margin-bottom:14px"></h2>
+    <div class="card">
+      <form id="form">
+        <input id="ce" maxlength="80" required aria-label="Ce vrei">
+        <input id="cine" maxlength="30" placeholder="Numele tău (opțional)" aria-label="Numele tău">
+        <button>Adaugă pe listă</button>
+      </form>
+      <div id="mesaj" role="status"></div>
+      <h3>Deja pe listă</h3>
+      <ul id="lista"></ul>
+    </div>
+    <button id="colt"></button>
+  </section>
+</main>
+
+<script>
+// PUNE AICI adresa bazei tale de date Firebase, între ghilimele:
+const DB_URL = "https://lista-revelion-default-rtdb.europe-west1.firebasedatabase.app";
+
+const CAT = {
+  mancare:{titlu:"🍪 Mâncare", ex:"ex: sarmale, cozonac", alta:"bautura", buton:"Mergi la băuturi ☕"},
+  bautura:{titlu:"☕ Băutură", ex:"ex: vin fiert, suc", alta:"mancare", buton:"Mergi la mâncare 🍪"}
+};
+const $ = id => document.getElementById(id);
+const baza = DB_URL.replace(/\/+$/, "");
+const local = {mancare:{}, bautura:{}};
+let cat = null, date = {};
+
+const norm = s => s.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/\s+/g," ").trim();
+
+async function cere(cale, optiuni){
+  const r = await fetch(`${baza}/lista/${cale}.json`, optiuni);
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function incarca(){
+  const c = cat;
+  if(!c) return false;
+  try{
+    const d = baza ? await cere(c, {cache:"no-store"}) : local[c];
+    if(c !== cat) return false;
+    date = d || {};
+    deseneaza();
+    return true;
+  }catch(e){
+    $("mesaj").textContent = "Nu pot încărca lista. Verifică internetul.";
+    return false;
+  }
+}
+
+function deseneaza(){
+  const ul = $("lista");
+  ul.replaceChildren();
+  const randuri = Object.entries(date);
+  if(!randuri.length){
+    const li = document.createElement("li");
+    li.textContent = "Nimic încă. Fii primul!";
+    ul.append(li);
+  }
+  for(const [id, x] of randuri){
+    const li = document.createElement("li"), span = document.createElement("span"), b = document.createElement("button");
+    span.textContent = x.text;
+    if(x.nume){
+      const s = document.createElement("small");
+      s.textContent = x.nume;
+      span.append(s);
+    }
+    b.textContent = "✕";
+    b.setAttribute("aria-label", "Șterge " + x.text);
+    b.onclick = () => sterge(id, x.text);
+    li.append(span, b);
+    ul.append(li);
+  }
+}
+
+async function sterge(id, text){
+  if(!confirm(`Ștergi „${text}” de pe listă?`)) return;
+  try{
+    if(baza) await cere(`${cat}/${id}`, {method:"DELETE"});
+    else delete local[cat][id];
+    await incarca();
+  }catch(e){ $("mesaj").textContent = "Nu am putut șterge. Mai încearcă."; }
+}
+
+function arata(c){
+  cat = c; date = {};
+  $("start").hidden = !!c;
+  $("pagina").hidden = !c;
+  if(!c) return;
+  $("titlu").textContent = CAT[c].titlu;
+  $("ce").placeholder = CAT[c].ex;
+  $("ce").value = "";
+  $("colt").textContent = CAT[c].buton;
+  $("mesaj").textContent = "";
+  $("lista").replaceChildren();
+  incarca();
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const buton = e.submitter, c = cat;
+  const text = $("ce").value.trim(), nume = $("cine").value.trim();
+  if(!text) return;
+  buton.disabled = true;
+  if(await incarca()){
+    if(Object.values(date).some(x => norm(x.text) === norm(text))){
+      $("mesaj").textContent = `„${text}” e deja pe listă.`;
+    }else{
+      try{
+        if(baza) await cere(c, {method:"POST", body:JSON.stringify({text, nume})});
+        else local[c][Date.now()] = {text, nume};
+        $("ce").value = "";
+        $("mesaj").textContent = "Adăugat pe listă 🎄";
+        await incarca();
+      }catch(err){ $("mesaj").textContent = "Nu am putut adăuga. Mai încearcă."; }
+    }
+  }
+  buton.disabled = false;
+};
+
+document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => arata(b.dataset.cat));
+$("colt").onclick = () => { arata(CAT[cat].alta); scrollTo(0,0); };
+$("inapoi").onclick = () => arata(null);
+$("demo").hidden = !!baza;
+setInterval(incarca, 4000);
+
+for(let i=0;i<14;i++) $("ghirlanda").append(document.createElement("i"));
+for(let i=0;i<30;i++){
+  const f = document.createElement("span");
+  f.className = "fulg"; f.textContent = "❄"; f.setAttribute("aria-hidden","true");
+  f.style.cssText = `left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;animation-duration:${8+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;
+  document.body.append(f);
+}
+</script>
+</body>
+</html>
